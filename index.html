@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비개발자를 위한 클로드코드 입문</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --accent: #d97757;
+      --accent-dark: #b85c3e;
+      --line: #e8e3dc;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+        "Malgun Gothic", "맑은 고딕", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* 헤더 */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(250, 248, 245, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-weight: 800; font-size: 1.1rem; }
+    .logo span { color: var(--accent); }
+    .nav ul { display: flex; gap: 24px; list-style: none; }
+    .nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+    .nav a:hover { color: var(--text); }
+
+    /* 히어로 */
+    .hero { padding: 96px 0 80px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #fbe9e1; color: var(--accent-dark);
+      font-size: 0.85rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.3; font-weight: 800; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { margin: 20px auto 36px; max-width: 600px; color: var(--muted); font-size: 1.1rem; }
+
+    .btn {
+      display: inline-block; padding: 14px 32px; border-radius: 999px; border: none;
+      background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: background 0.2s, transform 0.2s;
+    }
+    .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 8px; }
+    .btn.ghost:hover { background: var(--surface); }
+
+    /* 섹션 공통 */
+    section { padding: 72px 0; }
+    .section-title { text-align: center; margin-bottom: 48px; }
+    .section-title h2 { font-size: 1.9rem; font-weight: 800; }
+    .section-title p { color: var(--muted); margin-top: 8px; }
+
+    /* 카드 */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px; transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .card:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06); transform: translateY(-4px); }
+    .card .icon { font-size: 2rem; margin-bottom: 12px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* 커리큘럼 */
+    .curriculum { max-width: 760px; margin: 0 auto; }
+    .week { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 12px; overflow: hidden; }
+    .week button {
+      width: 100%; display: flex; align-items: center; gap: 16px; padding: 20px 24px;
+      background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+    }
+    .week .num {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+      background: #fbe9e1; color: var(--accent-dark); font-weight: 700;
+      display: grid; place-items: center; font-size: 0.9rem;
+    }
+    .week .title { flex: 1; font-weight: 700; }
+    .week .arrow { transition: transform 0.25s; color: var(--muted); }
+    .week.open .arrow { transform: rotate(180deg); }
+    .week .detail { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .week .detail ul { padding: 0 24px 20px 80px; color: var(--muted); }
+    .week .detail li { margin-bottom: 4px; }
+
+    /* 터미널 데모 */
+    .terminal {
+      max-width: 680px; margin: 0 auto; background: #1f1d1a; border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    .terminal .bar { display: flex; gap: 8px; padding: 14px 16px; background: #2c2925; }
+    .terminal .bar i { width: 12px; height: 12px; border-radius: 50%; background: #555; }
+    .terminal .bar i:nth-child(1) { background: #ff5f57; }
+    .terminal .bar i:nth-child(2) { background: #febc2e; }
+    .terminal .bar i:nth-child(3) { background: #28c840; }
+    .terminal pre {
+      padding: 24px; min-height: 200px; color: #e8e3dc;
+      font-family: "Consolas", "D2Coding", monospace; font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+    .terminal .prompt { color: var(--accent); }
+    .cursor { display: inline-block; width: 8px; background: #e8e3dc; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* 수강료 */
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 820px; margin: 0 auto; }
+    .plan {
+      position: relative; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 36px 28px; display: flex; flex-direction: column;
+    }
+    .plan.featured { border: 2px solid var(--accent); box-shadow: 0 16px 40px rgba(217, 119, 87, 0.15); }
+    .plan .tag {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 700;
+      padding: 4px 14px; border-radius: 999px; white-space: nowrap;
+    }
+    .plan h3 { font-size: 1.25rem; }
+    .plan .desc { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .plan .price { margin: 24px 0 4px; }
+    .plan .original { color: var(--muted); text-decoration: line-through; font-size: 0.95rem; }
+    .plan .amount { font-size: 2.2rem; font-weight: 800; }
+    .plan .amount small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+    .plan .discount { color: var(--accent-dark); font-weight: 700; font-size: 0.9rem; margin-left: 6px; }
+    .plan .monthly { color: var(--muted); font-size: 0.85rem; }
+    .plan ul { list-style: none; margin: 24px 0 28px; flex: 1; }
+    .plan li { padding: 6px 0 6px 26px; position: relative; font-size: 0.95rem; }
+    .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .plan li.no { color: #b3ada4; }
+    .plan li.no::before { content: "–"; color: #b3ada4; }
+    .plan .btn { text-align: center; }
+    .plan .btn.ghost { margin-left: 0; }
+
+    .countdown { text-align: center; margin-bottom: 32px; color: var(--accent-dark); font-weight: 700; }
+    .countdown span { display: inline-block; min-width: 2ch; }
+
+    .price-notes { max-width: 820px; margin: 32px auto 0; display: grid; gap: 10px; }
+    .price-notes details {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px;
+    }
+    .price-notes summary { cursor: pointer; font-weight: 700; }
+    .price-notes details p { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+
+    /* FAQ / 신청 */
+    .cta {
+      background: var(--text); color: #fff; border-radius: 24px;
+      padding: 56px 32px; text-align: center;
+    }
+    .cta h2 { font-size: 1.8rem; margin-bottom: 12px; }
+    .cta p { color: #bdb7ad; margin-bottom: 28px; }
+    .cta form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .cta input {
+      padding: 14px 20px; border-radius: 999px; border: none; min-width: 260px; font: inherit;
+    }
+    .cta .msg { margin-top: 16px; min-height: 1.5em; color: #f3c3ae; }
+
+    footer { padding: 40px 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+    /* 스크롤 등장 애니메이션 */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
+    .reveal.show { opacity: 1; transform: none; }
+
+    @media (max-width: 640px) {
+      .nav ul { display: none; }
+      .btn.ghost { margin: 12px 0 0; }
+      .week .detail ul { padding-left: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">Claude<span>Code</span> 입문</div>
+      <ul>
+        <li><a href="#why">강의 소개</a></li>
+        <li><a href="#curriculum">커리큘럼</a></li>
+        <li><a href="#demo">미리보기</a></li>
+        <li><a href="#pricing">수강료</a></li>
+        <li><a href="#apply">신청하기</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- 히어로 -->
+    <section class="hero">
+      <div class="container">
+        <span class="badge">코딩 경험 0, 괜찮아요</span>
+        <h1>말로 설명하면<br /><em>AI가 만들어 줍니다</em></h1>
+        <p>비개발자를 위한 클로드코드 입문. 터미널이 처음이어도, 코드를 한 줄도 몰라도
+          나만의 웹페이지와 업무 자동화 도구를 직접 만들어 봅니다.</p>
+        <a href="#apply" class="btn">수강 신청하기</a>
+        <a href="#curriculum" class="btn ghost">커리큘럼 보기</a>
+      </div>
+    </section>
+
+    <!-- 강의 소개 -->
+    <section id="why">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>이런 분께 추천해요</h2>
+          <p>아이디어는 있는데 개발자가 없어서 멈춰 있던 분들을 위한 강의입니다.</p>
+        </div>
+        <div class="grid">
+          <div class="card reveal">
+            <div class="icon">💡</div>
+            <h3>기획자 · 마케터</h3>
+            <p>머릿속 아이디어를 직접 프로토타입으로 만들어 팀에 보여주고 싶은 분</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon">📊</div>
+            <h3>반복 업무가 많은 직장인</h3>
+            <p>엑셀 정리, 파일 이름 바꾸기 같은 반복 작업을 자동화하고 싶은 분</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon">🚀</div>
+            <h3>1인 창업가 · 크리에이터</h3>
+            <p>랜딩페이지나 간단한 서비스를 외주 없이 빠르게 만들고 싶은 분</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 커리큘럼 -->
+    <section id="curriculum">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>커리큘럼</h2>
+          <p>4주 동안 하나씩, 천천히 따라오세요. 클릭하면 세부 내용을 볼 수 있어요.</p>
+        </div>
+        <div class="curriculum" id="curriculumList"></div>
+      </div>
+    </section>
+
+    <!-- 데모 -->
+    <section id="demo">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>이렇게 대화하듯 만들어요</h2>
+          <p>어려운 명령어 대신, 하고 싶은 일을 한국어로 말하면 됩니다.</p>
+        </div>
+        <div class="terminal reveal">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <pre id="typing"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 수강료 -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>수강료 안내</h2>
+          <p>나에게 맞는 방식으로 선택하세요. 지금 신청하면 얼리버드 할인이 적용됩니다.</p>
+        </div>
+        <p class="countdown reveal" id="countdown"></p>
+        <div class="pricing">
+          <div class="plan reveal">
+            <h3>VOD 수강</h3>
+            <p class="desc">원하는 시간에 혼자 차근차근</p>
+            <div class="price">
+              <span class="original">190,000원</span><span class="discount">32% 할인</span>
+              <div class="amount">129,000<small>원</small></div>
+              <div class="monthly">3개월 무이자 할부 시 월 43,000원</div>
+            </div>
+            <ul>
+              <li>4주 커리큘럼 전체 영상 (총 16강)</li>
+              <li>수강 기간 6개월</li>
+              <li>실습 예제 파일 제공</li>
+              <li>Q&amp;A 게시판 질문</li>
+              <li class="no">실시간 라이브 수업</li>
+              <li class="no">1:1 프로젝트 피드백</li>
+            </ul>
+            <a href="#apply" class="btn ghost" data-plan="VOD 수강">VOD로 시작하기</a>
+          </div>
+          <div class="plan featured reveal">
+            <span class="tag">가장 인기 있어요</span>
+            <h3>라이브 + VOD</h3>
+            <p class="desc">강사와 함께 끝까지 완주</p>
+            <div class="price">
+              <span class="original">390,000원</span><span class="discount">33% 할인</span>
+              <div class="amount">259,000<small>원</small></div>
+              <div class="monthly">3개월 무이자 할부 시 월 86,333원</div>
+            </div>
+            <ul>
+              <li>4주 커리큘럼 전체 영상 (총 16강)</li>
+              <li>수강 기간 평생 소장</li>
+              <li>실습 예제 파일 제공</li>
+              <li>주 1회 실시간 라이브 수업</li>
+              <li>1:1 프로젝트 피드백 2회</li>
+              <li>수강생 전용 커뮤니티</li>
+            </ul>
+            <a href="#apply" class="btn" data-plan="라이브 + VOD">라이브로 신청하기</a>
+          </div>
+        </div>
+        <div class="price-notes">
+          <details class="reveal">
+            <summary>환불 규정이 어떻게 되나요?</summary>
+            <p>결제 후 7일 이내, 수강 진도 20% 미만이면 전액 환불해 드립니다. 이후에는 남은 기간과 진도에 따라 부분 환불됩니다.</p>
+          </details>
+          <details class="reveal">
+            <summary>클로드 구독료가 따로 드나요?</summary>
+            <p>네. 클로드코드를 사용하려면 Claude 유료 요금제 구독이 필요하며, 수강료에는 포함되어 있지 않습니다. 첫 주 수업에서 요금제 선택 방법을 안내해 드려요.</p>
+          </details>
+          <details class="reveal">
+            <summary>회사 교육비 처리용 영수증을 받을 수 있나요?</summary>
+            <p>카드 영수증과 현금영수증 모두 발급 가능하며, 세금계산서가 필요하면 신청 시 말씀해 주세요.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 신청 -->
+    <section id="apply">
+      <div class="container">
+        <div class="cta reveal">
+          <h2>지금 바로 시작해 보세요</h2>
+          <p>이메일을 남겨 주시면 개강 일정과 수강 안내를 보내드립니다.</p>
+          <form id="applyForm">
+            <input type="email" id="email" placeholder="이메일 주소를 입력하세요" required />
+            <button type="submit" class="btn">알림 신청</button>
+          </form>
+          <div class="msg" id="formMsg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 비개발자를 위한 클로드코드 입문</div>
+  </footer>
+
+  <script>
+    // 1) 커리큘럼 데이터 → 아코디언 렌더링
+    const weeks = [
+      {
+        title: "클로드코드와 첫 만남",
+        items: ["AI 코딩 도구란 무엇인가", "클로드코드 설치하고 로그인하기", "터미널 기초: 꼭 필요한 것만"]
+      },
+      {
+        title: "말로 만드는 첫 웹페이지",
+        items: ["원하는 결과를 잘 설명하는 법", "HTML·CSS가 뭔지 감 잡기", "내 소개 페이지 완성하기"]
+      },
+      {
+        title: "업무 자동화 맛보기",
+        items: ["엑셀·CSV 파일 정리 자동화", "폴더 속 파일 일괄 정리", "오류가 났을 때 대처하는 법"]
+      },
+      {
+        title: "나만의 프로젝트 완성 & 배포",
+        items: ["작은 프로젝트 기획하기", "인터넷에 공개(배포)하기", "다음 단계 학습 로드맵"]
+      }
+    ];
+
+    const list = document.getElementById("curriculumList");
+    weeks.forEach((w, i) => {
+      const el = document.createElement("div");
+      el.className = "week reveal";
+      el.innerHTML = `
+        <button type="button" aria-expanded="false">
+          <span class="num">${i + 1}주</span>
+          <span class="title">${w.title}</span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="detail"><ul>${w.items.map(t => `<li>${t}</li>`).join("")}</ul></div>`;
+      const btn = el.querySelector("button");
+      const detail = el.querySelector(".detail");
+      btn.addEventListener("click", () => {
+        const open = el.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open);
+        detail.style.maxHeight = open ? detail.scrollHeight + "px" : 0;
+      });
+      list.appendChild(el);
+    });
+
+    // 2) 터미널 타이핑 데모
+    const script = [
+      { text: "> 우리 카페 메뉴판 웹페이지 만들어줘. 따뜻한 느낌으로!", prompt: true },
+      { text: "\n\n네, 메뉴판 페이지를 만들게요." },
+      { text: "\n  ✔ index.html 생성" },
+      { text: "\n  ✔ 베이지 톤 디자인 적용" },
+      { text: "\n  ✔ 커피 · 디저트 메뉴 섹션 추가" },
+      { text: "\n\n완성했어요! 브라우저에서 index.html 을 열어 보세요. ☕" }
+    ];
+    const typingEl = document.getElementById("typing");
+    let started = false;
+
+    async function typeDemo() {
+      typingEl.innerHTML = "";
+      for (const line of script) {
+        const span = document.createElement("span");
+        if (line.prompt) span.className = "prompt";
+        typingEl.appendChild(span);
+        for (const ch of line.text) {
+          span.textContent += ch;
+          await new Promise(r => setTimeout(r, line.prompt ? 55 : 18));
+        }
+        await new Promise(r => setTimeout(r, 350));
+      }
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      cursor.innerHTML = "&nbsp;";
+      typingEl.appendChild(cursor);
+    }
+
+    // 3) 스크롤 등장 애니메이션 + 데모 시작 트리거
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("show");
+        if (entry.target.classList.contains("terminal") && !started) {
+          started = true;
+          typeDemo();
+        }
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // 4) 얼리버드 마감 카운트다운 (마감일은 여기서 수정)
+    const earlyBirdEnd = new Date("2026-12-31T23:59:59+09:00");
+    const countdownEl = document.getElementById("countdown");
+    function updateCountdown() {
+      const diff = earlyBirdEnd - new Date();
+      if (diff <= 0) {
+        countdownEl.textContent = "얼리버드 할인이 마감되었습니다.";
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor(diff / 3600000) % 24;
+      const m = Math.floor(diff / 60000) % 60;
+      const s = Math.floor(diff / 1000) % 60;
+      countdownEl.innerHTML =
+        `⏰ 얼리버드 마감까지 <span>${d}</span>일 <span>${h}</span>시간 <span>${m}</span>분 <span>${s}</span>초`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 5) 요금제 버튼 → 선택한 요금제 기억
+    let selectedPlan = "";
+    document.querySelectorAll("[data-plan]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPlan = btn.dataset.plan;
+        document.getElementById("formMsg").textContent = `선택한 요금제: ${selectedPlan}`;
+        setTimeout(() => document.getElementById("email").focus(), 500);
+      });
+    });
+
+    // 6) 신청 폼
+    document.getElementById("applyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("email");
+      const plan = selectedPlan ? `[${selectedPlan}] ` : "";
+      document.getElementById("formMsg").textContent =
+        `${plan}${email.value} 로 개강 안내를 보내드릴게요. 감사합니다! 🎉`;
+      email.value = "";
+    });
+  </script>
+</body>
+</html>
